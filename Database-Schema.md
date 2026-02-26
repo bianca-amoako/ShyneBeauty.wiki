@@ -1,3 +1,5 @@
+## Database Schema Diagram
+
 ```mermaid
 erDiagram
 
@@ -122,3 +124,34 @@ erDiagram
     date occurred_at
   }
 ```
+
+## Core Entities
+
+- Customer
+- Product
+- Ingredient
+- Batch
+- ProductBatch
+- Order
+- OrderItem
+- BatchIngredient
+- OrderStatusEvent
+- Shipment
+
+## Relationship Summary
+
+1. One `Customer` has many `Order` records.
+2. One `Order` has many `OrderItem` records.
+3. One `Order` has many `OrderStatusEvent` records.
+4. One `Order` has one `Shipment`.
+5. One `Product` appears in many `OrderItem` records.
+6. One `Batch` has many `BatchIngredient` records.
+7. One `Batch` has many `ProductBatch` records.
+8. One `Ingredient` appears in many `BatchIngredient` records.
+9. One `ProductBatch` can fulfill many `OrderItem` records.
+
+## Integrity Rules
+
+1. Unique identifiers for `email`, `sku`, `batch_code`, `lot_number`, `order_number`, and `tracking_number`.
+2. Foreign key relationships enforce order, inventory, and shipment consistency.
+3. Indexes support frequent lookups by customer/order/status and inventory traceability.
