@@ -2,6 +2,7 @@
 
 ```mermaid
 erDiagram
+  %% ADMIN_USERS lives in the separate auth bind/database.
   CUSTOMERS ||--o{ ORDERS : customer_id
   ORDERS ||--o{ ORDER_ITEMS : order_id
   PRODUCTS ||--o{ ORDER_ITEMS : product_id
@@ -115,7 +116,20 @@ erDiagram
     datetime delivered_at
     datetime created_at
   }
+
+  ADMIN_USERS {
+    integer id PK
+    text email
+    text password_hash
+    text full_name
+    boolean is_active
+    integer failed_login_count
+    datetime locked_until
+    datetime last_login_at
+    datetime created_at
+  }
 ```
+
 
 
 ## Relationship Summary
