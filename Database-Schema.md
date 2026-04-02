@@ -2,141 +2,121 @@
 
 ```mermaid
 erDiagram
+  CUSTOMERS ||--o{ ORDERS : customer_id
+  ORDERS ||--o{ ORDER_ITEMS : order_id
+  PRODUCTS ||--o{ ORDER_ITEMS : product_id
+  PRODUCT_BATCHES o|--o{ ORDER_ITEMS : product_batch_id
+  PRODUCTS ||--o{ PRODUCT_BATCHES : product_id
+  BATCHES ||--o{ PRODUCT_BATCHES : batch_id
+  INGREDIENTS ||--o{ BATCH_INGREDIENTS : ingredient_id
+  BATCHES ||--o{ BATCH_INGREDIENTS : batch_id
+  ORDERS ||--o{ ORDER_STATUS_EVENTS : order_id
+  ORDERS ||--o| SHIPMENTS : order_id
 
-  CUSTOMER ||--o{ CUSTOMER_NOTE : has
-  CUSTOMER ||--o{ ORDER : places
-  ORDER ||--o{ ORDER_ITEM : contains
-  PRODUCT ||--o{ ORDER_ITEM : ordered_as
-  PRODUCT ||--o{ PRODUCT_BATCH : produced_in
-  BATCH ||--o{ PRODUCT_BATCH : yields
-  INGREDIENT ||--o{ BATCH_INGREDIENT : used_in
-  BATCH ||--o{ BATCH_INGREDIENT : consumes
-  ORDER ||--o{ ORDER_STATUS_EVENT : tracks
-  ORDER ||--o| SHIPMENT : ships_via
-
-  CUSTOMER {
-    int customer_id PK
-    string full_name
-    string email
-    string phone
-    string shipping_address
-    string billing_address
-    date created_at
+  CUSTOMERS {
+    integer id PK
+    text first_name
+    text last_name
+    text email
+    text phone
+    text street_address
+    text city
+    text state
+    text postal_code
+    text country
+    datetime created_at
   }
 
-  CUSTOMER_NOTE {
-    int note_id PK
-    int customer_id FK
-    string note_text
-    date created_at
+  ORDERS {
+    integer id PK
+    integer customer_id FK
+    text order_number
+    text platform
+    numeric total_amount
+    text status
+    datetime placed_at
+    datetime updated_at
   }
 
-  ORDER {
-    int order_id PK
-    int customer_id FK
-    string order_number
-    string source_platform
-    string status
-    float subtotal
-    float tax
-    float shipping_cost
-    float total
-    date placed_at
-    date updated_at
+  ORDER_ITEMS {
+    integer id PK
+    integer order_id FK
+    integer product_id FK
+    integer product_batch_id FK
+    integer quantity
+    numeric unit_price
   }
 
-  ORDER_ITEM {
-    int order_item_id PK
-    int order_id FK
-    int product_id FK
-    int batch_id FK
-    int quantity
-    float unit_price
-    float line_total
-  }
-
-  PRODUCT {
-    int product_id PK
-    string sku
-    string name
-    string description
-    string size_label
-    float price
+  PRODUCTS {
+    integer id PK
+    text sku
+    text name
+    text description
+    numeric price
     boolean active
-    int reorder_threshold
-    date created_at
+    integer reorder_threshold
+    datetime created_at
   }
 
-  INGREDIENT {
-    int ingredient_id PK
-    string name
-    string supplier_name
-    string supplier_sku
-    string unit
-    float unit_cost
-    float on_hand_qty
-    float reorder_threshold
-    date updated_at
+  INGREDIENTS {
+    integer id PK
+    text name
+    numeric stock_quantity
+    text unit
+    text supplier_name
+    text supplier_contact
+    numeric reorder_threshold
+    datetime created_at
   }
 
-  BATCH {
-    int batch_id PK
-    string batch_code
-    string batch_type
-    date started_at
-    date completed_at
-    string status
-    string notes
+  BATCHES {
+    integer id PK
+    text batch_code
+    text status
+    datetime started_at
+    datetime ended_at
+    text notes
   }
 
-  BATCH_INGREDIENT {
-    int batch_ingredient_id PK
-    int batch_id FK
-    int ingredient_id FK
-    float qty_used
-    string unit
+  BATCH_INGREDIENTS {
+    integer id PK
+    integer batch_id FK
+    integer ingredient_id FK
+    numeric quantity_used
+    text unit
   }
 
-  PRODUCT_BATCH {
-    int product_batch_id PK
-    int product_id FK
-    int batch_id FK
-    int units_produced
-    int units_available
-    date produced_at
-    date expires_at
+  PRODUCT_BATCHES {
+    integer id PK
+    integer batch_id FK
+    integer product_id FK
+    text lot_number
+    integer units_produced
+    integer units_available
+    date expiry_date
+    datetime created_at
   }
 
-  SHIPMENT {
-    int shipment_id PK
-    int order_id FK
-    string carrier
-    string tracking_number
-    date shipped_at
-    date delivered_at
+  ORDER_STATUS_EVENTS {
+    integer id PK
+    integer order_id FK
+    text event_status
+    text message
+    datetime created_at
   }
 
-  ORDER_STATUS_EVENT {
-    int event_id PK
-    int order_id FK
-    string status
-    string message
-    date occurred_at
+  SHIPMENTS {
+    integer id PK
+    integer order_id FK
+    text carrier
+    text tracking_number
+    text tracking_url
+    datetime shipped_at
+    datetime delivered_at
+    datetime created_at
   }
 ```
 
-## Core Entities
-
-- Customer
-- Product
-- Ingredient
-- Batch
-- ProductBatch
-- Order
-- OrderItem
-- BatchIngredient
-- OrderStatusEvent
-- Shipment
 
 ## Relationship Summary
 
