@@ -2,133 +2,136 @@
 
 ```mermaid
 erDiagram
-  %% ADMIN_USERS lives in the separate auth bind/database.
-  CUSTOMERS ||--o{ ORDERS : customer_id
-  ORDERS ||--o{ ORDER_ITEMS : order_id
-  PRODUCTS ||--o{ ORDER_ITEMS : product_id
-  PRODUCT_BATCHES o|--o{ ORDER_ITEMS : product_batch_id
-  PRODUCTS ||--o{ PRODUCT_BATCHES : product_id
-  BATCHES ||--o{ PRODUCT_BATCHES : batch_id
-  INGREDIENTS ||--o{ BATCH_INGREDIENTS : ingredient_id
-  BATCHES ||--o{ BATCH_INGREDIENTS : batch_id
-  ORDERS ||--o{ ORDER_STATUS_EVENTS : order_id
-  ORDERS ||--o| SHIPMENTS : order_id
+    %% Primary application database
+    customers {
+        INTEGER id PK
+        VARCHAR first_name
+        VARCHAR last_name
+        VARCHAR email UK
+        VARCHAR phone
+        VARCHAR street_address
+        VARCHAR city
+        VARCHAR state
+        VARCHAR postal_code
+        VARCHAR country
+        VARCHAR source
+        DATETIME created_at
+    }
 
-  CUSTOMERS {
-    integer id PK
-    text first_name
-    text last_name
-    text email
-    text phone
-    text street_address
-    text city
-    text state
-    text postal_code
-    text country
-    datetime created_at
-  }
+    products {
+        INTEGER id PK
+        VARCHAR sku UK
+        VARCHAR name
+        TEXT description
+        NUMERIC price
+        BOOLEAN active
+        INTEGER reorder_threshold
+        DATETIME created_at
+    }
 
-  ORDERS {
-    integer id PK
-    integer customer_id FK
-    text order_number
-    text platform
-    numeric total_amount
-    text status
-    datetime placed_at
-    datetime updated_at
-  }
+    ingredients {
+        INTEGER id PK
+        VARCHAR name UK
+        NUMERIC stock_quantity
+        VARCHAR unit
+        VARCHAR supplier_name
+        VARCHAR supplier_contact
+        NUMERIC reorder_threshold
+        DATETIME created_at
+    }
 
-  ORDER_ITEMS {
-    integer id PK
-    integer order_id FK
-    integer product_id FK
-    integer product_batch_id FK
-    integer quantity
-    numeric unit_price
-  }
+    batches {
+        INTEGER id PK
+        VARCHAR batch_code UK
+        VARCHAR status
+        DATETIME started_at
+        DATETIME ended_at
+        TEXT notes
+    }
 
-  PRODUCTS {
-    integer id PK
-    text sku
-    text name
-    text description
-    numeric price
-    boolean active
-    integer reorder_threshold
-    datetime created_at
-  }
+    product_batches {
+        INTEGER id PK
+        INTEGER batch_id FK
+        INTEGER product_id FK
+        VARCHAR lot_number UK
+        INTEGER units_produced
+        INTEGER units_available
+        DATE expiry_date
+        DATETIME created_at
+    }
 
-  INGREDIENTS {
-    integer id PK
-    text name
-    numeric stock_quantity
-    text unit
-    text supplier_name
-    text supplier_contact
-    numeric reorder_threshold
-    datetime created_at
-  }
+    orders {
+        INTEGER id PK
+        INTEGER customer_id FK
+        VARCHAR order_number UK
+        VARCHAR platform
+        NUMERIC total_amount
+        VARCHAR status
+        DATETIME placed_at
+        DATETIME updated_at
+    }
 
-  BATCHES {
-    integer id PK
-    text batch_code
-    text status
-    datetime started_at
-    datetime ended_at
-    text notes
-  }
+    order_items {
+        INTEGER id PK
+        INTEGER order_id FK
+        INTEGER product_id FK
+        INTEGER product_batch_id FK
+        INTEGER quantity
+        NUMERIC unit_price
+    }
 
-  BATCH_INGREDIENTS {
-    integer id PK
-    integer batch_id FK
-    integer ingredient_id FK
-    numeric quantity_used
-    text unit
-  }
+    batch_ingredients {
+        INTEGER id PK
+        INTEGER batch_id FK
+        INTEGER ingredient_id FK
+        NUMERIC quantity_used
+        VARCHAR unit
+    }
 
-  PRODUCT_BATCHES {
-    integer id PK
-    integer batch_id FK
-    integer product_id FK
-    text lot_number
-    integer units_produced
-    integer units_available
-    date expiry_date
-    datetime created_at
-  }
+    order_status_events {
+        INTEGER id PK
+        INTEGER order_id FK
+        VARCHAR event_status
+        TEXT message
+        DATETIME created_at
+    }
 
-  ORDER_STATUS_EVENTS {
-    integer id PK
-    integer order_id FK
-    text event_status
-    text message
-    datetime created_at
-  }
+    shipments {
+        INTEGER id PK
+        INTEGER order_id FK
+        VARCHAR carrier
+        VARCHAR tracking_number UK
+        VARCHAR tracking_url
+        DATETIME shipped_at
+        DATETIME delivered_at
+        DATETIME created_at
+    }
 
-  SHIPMENTS {
-    integer id PK
-    integer order_id FK
-    text carrier
-    text tracking_number
-    text tracking_url
-    datetime shipped_at
-    datetime delivered_at
-    datetime created_at
-  }
+    %% Separate auth database bind
+    admin_users {
+        INTEGER id PK
+        VARCHAR email UK
+        VARCHAR password_hash
+        VARCHAR full_name
+        BOOLEAN is_active
+        INTEGER failed_login_count
+        DATETIME locked_until
+        DATETIME last_login_at
+        DATETIME created_at
+    }
 
-  ADMIN_USERS {
-    integer id PK
-    text email
-    text password_hash
-    text full_name
-    boolean is_active
-    integer failed_login_count
-    datetime locked_until
-    datetime last_login_at
-    datetime created_at
-  }
+    customers ||--o{ orders : places
+    orders ||--|{ order_items : contains
+    products ||--o{ order_items : sold_as
+    product_batches o|--o{ order_items : fulfills
+    batches ||--o{ product_batches : produces
+    products ||--o{ product_batches : packaged_as
+    batches ||--o{ batch_ingredients : consumes
+    ingredients ||--o{ batch_ingredients : used_in
+    orders ||--o{ order_status_events : logs
+    orders ||--o| shipments : ships_via
 ```
+
 
 
 
